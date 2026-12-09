@@ -1,20 +1,27 @@
-"""Table 6 / Section S1 -- controlled synthetic skewness sweep (ML-10M base).
+"""Supplementary Section S5 -- controlled synthetic skewness sweep (ML-10M base).
 
 Remaps ML-10M ratings to seven skewness targets (variance free), retrains the
 same MF, applies ISC at K*, and records the mechanism quantities: within-group
 score variance Var_G, curvature A_G, boundary density D_G, the required
-deviation max|gamma-1|, iterations, RMSE cost, and gap reduction. Reports
-Spearman correlations across all runs.
+deviation max|gamma-1|, iterations, RMSE cost, and gap reduction.
+
+The five seeds within a skewness level are repeated measurements, so the
+correlations (Table S17) are computed over the seven level means with exact
+permutation p-values and Holm adjustment (analyze_synthetic.py), not over the
+35 runs.  As stated in S5, the sweep uses the same-fold protocol: its upstream
+quantities (Var_G, A_G) do not depend on the tuning fold, its downstream
+quantities (iterations, deviation, RMSE change) are in-sample.
 """
 import numpy as np
 import pandas as pd
-from scipy.stats import spearmanr
 
 import _common as C
 from src import data as D, model as M, isc, pipeline
 from src.metrics import evaluate, var_group, boundary_density
 from src import synthetic as SY
 import torch
+
+from analyze_synthetic import analyze
 
 TARGET_SKEWS = [-2.0, -1.0, -0.5, 0.0, 0.5, 1.0, 2.0]
 
@@ -48,7 +55,7 @@ def run_cell(cfg, train_raw, test, target_skew, seed, K):
 
 
 def main():
-    ap = C.base_parser("Table 6 / S1: synthetic skewness sweep")
+    ap = C.base_parser("Supplementary S5: synthetic skewness sweep")
     ap.set_defaults(dataset="ml-10m")
     ap.add_argument("--seeds", type=int, default=5)
     args = ap.parse_args()
@@ -63,25 +70,13 @@ def main():
             rows.append(run_cell(cfg, train_raw, test, sr, s, K))
             print(f"  S_R={sr:+.1f} seed={s} done")
     runs = pd.DataFrame(rows)
-    C.save_csv(runs, args.out_dir, "table6_s1_synthetic_runs.csv")
+    C.save_csv(runs, args.out_dir, "s5_synthetic_runs.csv")
 
-    # per-level means (variance-sorted, as in Table 6)
-    level = runs.groupby("S_R").mean(numeric_only=True).reset_index().sort_values("rating_var")
-    C.save_csv(level, args.out_dir, "table6_s1_synthetic_levels.csv")
-
-    # Spearman correlations across all runs
-    def rho(a, b):
-        r, p = spearmanr(runs[a], runs[b])
-        return {"pair": f"{a}->{b}", "rho": r, "p": p}
-    corr = pd.DataFrame([
-        rho("rating_var", "Var_G"), rho("rating_var", "A_G"),
-        rho("Var_G", "D_G"), rho("Var_G", "iters"), rho("Var_G", "max_dev"),
-        rho("A_G", "iters"), rho("Var_G", "dRMSE_pct"), rho("D_G", "dRMSE_pct"),
-        rho("Var_G", "D_G_oldfrac"),
-    ])
-    print(corr.to_string(index=False))
-    C.save_csv(corr, args.out_dir, "table6_s1_synthetic_spearman.csv")
-
+    # level means and correlations over the seven levels (Table S16, Table S17)
+    level, corr = analyze(runs)
+    C.save_csv(level, args.out_dir, "s5_synthetic_levels.csv")
+    C.save_csv(corr, args.out_dir, "s5_synthetic_spearman.csv")
+    print(corr.to_string(index=False, float_format=lambda v: f"{v:.3f}"))
 
 if __name__ == "__main__":
     main()

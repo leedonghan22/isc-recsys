@@ -41,17 +41,24 @@
 | K >= 50 | detectable | 13 | 64% | 13/13 |
 | K >= 50 | not detectable | 17 | 37% | 14/17 |
 
-## C1. Validation-only forecast of the test RMSE change (all runs). Group shares: ML-10M: w_H=0.0308, w_G=0.0825 (max residual 2.5e-07); ML-1M: w_H=0.0193, w_G=0.0597 (max residual 2.0e-07); Books: w_H=0.0608, w_G=0.2152 (max residual 2.7e-07)
+## C1. Validation-only forecast of the test RMSE change (all runs). Shares: ML-10M: validation w_H=0.0309, w_G=0.0835, test w_H=0.0308, w_G=0.0825 (test identity check, max residual 2.5e-07); ML-1M: validation w_H=0.0194, w_G=0.0600, test w_H=0.0193, w_G=0.0597 (test identity check, max residual 2.3e-07); Books: validation w_H=0.0560, w_G=0.2313, test w_H=0.0608, w_G=0.2152 (test identity check, max residual 2.4e-07)
 
-| Dataset | Model | Runs | Observed dRMSE% (mean) | Forecast, Eq. 5 (mean) | Forecast, 2nd order only (mean) | Pearson r (Eq. 5) | MAE pp (Eq. 5) | MAE pp (2nd only) |
-|---|---|---|---|---|---|---|---|---|
-| ML-10M | mf | 25 | +0.18 | +0.19 | +0.23 | 0.964 | 0.036 | 0.076 |
-| ML-10M | mf_reg | 5 | +0.36 | +0.37 | +0.41 | 0.992 | 0.033 | 0.050 |
-| ML-1M | mf | 25 | +0.11 | +0.12 | +0.13 | 0.990 | 0.021 | 0.064 |
-| ML-1M | mf_reg | 5 | +0.12 | +0.17 | +0.20 | 1.000 | 0.055 | 0.078 |
-| Books | mf | 25 | +10.77 | +12.61 | +9.00 | 0.992 | 2.030 | 1.807 |
-| Books | mf_reg | 5 | +0.42 | +0.60 | +0.40 | 0.955 | 0.211 | 0.054 |
-| All | all | 90 | +3.12 | +3.65 | +2.66 | 0.996 | 0.596 | 0.551 |
+| Dataset | Model | Runs | Observed dRMSE% (mean) | Forecast, Eq. 6 (mean) | Forecast, 2nd order only (mean) | Pearson r (Eq. 6) | Spearman (Eq. 6) | MAE pp (Eq. 6) | Max abs. error pp (Eq. 6) | MAE pp (2nd only) | Sensitivity, test shares: r | Sensitivity, test shares: MAE pp |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ML-10M | mf | 25 | +0.18 | +0.19 | +0.23 | 0.964 | 0.961 | 0.036 | 0.105 | 0.077 | 0.964 | 0.036 |
+| ML-10M | mf_reg | 5 | +0.36 | +0.37 | +0.41 | 0.992 | 1.000 | 0.033 | 0.061 | 0.051 | 0.992 | 0.033 |
+| ML-1M | mf | 25 | +0.11 | +0.12 | +0.13 | 0.990 | 0.964 | 0.021 | 0.136 | 0.065 | 0.990 | 0.021 |
+| ML-1M | mf_reg | 5 | +0.12 | +0.17 | +0.20 | 1.000 | 0.900 | 0.056 | 0.249 | 0.080 | 1.000 | 0.055 |
+| Books | mf | 25 | +10.77 | +11.70 | +8.40 | 0.992 | 0.920 | 1.309 | 4.344 | 2.408 | 0.992 | 2.030 |
+| Books | mf_reg | 5 | +0.42 | +0.56 | +0.38 | 0.956 | 0.900 | 0.169 | 0.648 | 0.054 | 0.955 | 0.211 |
+| All | all | 90 | +3.12 | +3.40 | +2.49 | 0.995 | 0.988 | 0.394 | 4.344 | 0.718 | 0.996 | 0.596 |
+
+## C1b. Validation-only forecast by dataset family
+
+| Subset | Pearson r | Spearman | MAE pp | Mean forecast - observed pp |
+|---|---|---|---|---|
+| MovieLens (60 runs) | 0.973 | 0.979 | 0.031 | +0.014 |
+| Books (30 runs) | 0.993 | 0.953 | 1.119 | +0.794 |
 
 ## C2. Group-level forecast of the test MSE change
 
@@ -63,4 +70,39 @@
 | ML-1M | generous | 0.995 | 1.00 |
 | Books | harsh | 0.992 | 1.00 |
 | Books | generous | 0.953 | 1.00 |
+
+## D. Paired seed-level t-tests per cell (base MF, five seeds), Holm and BH over the 15 cells
+
+| family | Dataset | K | mean d | narrowed | t | p | p Holm | p BH |
+|---|---|---|---|---|---|---|---|---|
+| raw | ML-10M | 5 | +0.0010 | 3 | +1.29 | 0.265 | 1.000 | 0.398 |
+| fallback | ML-10M | 5 | +0.0010 | 3 | +1.29 | 0.265 | 1.000 | 0.398 |
+| raw | ML-10M | 10 | -0.0003 | 2 | -0.15 | 0.886 | 1.000 | 0.886 |
+| fallback | ML-10M | 10 | -0.0003 | 2 | -0.15 | 0.886 | 1.000 | 0.886 |
+| raw | ML-10M | 20 | +0.0023 | 4 | +1.10 | 0.333 | 1.000 | 0.455 |
+| fallback | ML-10M | 20 | +0.0023 | 4 | +1.10 | 0.333 | 1.000 | 0.455 |
+| raw | ML-10M | 50 | +0.0101 | 4 | +1.63 | 0.179 | 1.000 | 0.299 |
+| fallback | ML-10M | 50 | +0.0101 | 4 | +1.63 | 0.179 | 1.000 | 0.374 |
+| raw | ML-10M | 100 | +0.0260 | 5 | +5.75 | 0.005 | 0.068 | 0.068 |
+| fallback | ML-10M | 100 | +0.0260 | 5 | +5.75 | 0.005 | 0.068 | 0.068 |
+| raw | ML-1M | 5 | -0.0022 | 0 | -3.78 | 0.019 | 0.271 | 0.145 |
+| fallback | ML-1M | 5 | -0.0016 | 0 | -2.38 | 0.076 | 1.000 | 0.374 |
+| raw | ML-1M | 10 | +0.0015 | 3 | +0.71 | 0.517 | 1.000 | 0.596 |
+| fallback | ML-1M | 10 | +0.0005 | 2 | +0.24 | 0.820 | 1.000 | 0.878 |
+| raw | ML-1M | 20 | +0.0022 | 4 | +0.74 | 0.501 | 1.000 | 0.596 |
+| fallback | ML-1M | 20 | +0.0031 | 3 | +1.69 | 0.167 | 1.000 | 0.374 |
+| raw | ML-1M | 50 | +0.0093 | 4 | +1.72 | 0.160 | 1.000 | 0.299 |
+| fallback | ML-1M | 50 | +0.0093 | 4 | +1.72 | 0.160 | 1.000 | 0.374 |
+| raw | ML-1M | 100 | +0.0121 | 4 | +1.98 | 0.119 | 1.000 | 0.299 |
+| fallback | ML-1M | 100 | +0.0121 | 4 | +1.98 | 0.119 | 1.000 | 0.374 |
+| raw | Books | 5 | -0.0002 | 2 | -0.39 | 0.719 | 1.000 | 0.770 |
+| fallback | Books | 5 | -0.0005 | 1 | -0.90 | 0.421 | 1.000 | 0.486 |
+| raw | Books | 10 | +0.0012 | 4 | +1.73 | 0.159 | 1.000 | 0.299 |
+| fallback | Books | 10 | +0.0012 | 3 | +1.53 | 0.201 | 1.000 | 0.374 |
+| raw | Books | 20 | +0.0019 | 5 | +1.77 | 0.151 | 1.000 | 0.299 |
+| fallback | Books | 20 | +0.0017 | 4 | +1.44 | 0.224 | 1.000 | 0.374 |
+| raw | Books | 50 | +0.0048 | 5 | +3.14 | 0.035 | 0.452 | 0.170 |
+| fallback | Books | 50 | +0.0007 | 2 | +1.55 | 0.196 | 1.000 | 0.374 |
+| raw | Books | 100 | +0.0087 | 5 | +2.87 | 0.045 | 0.545 | 0.170 |
+| fallback | Books | 100 | +0.0003 | 1 | +1.00 | 0.374 | 1.000 | 0.467 |
 
